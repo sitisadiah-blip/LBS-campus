@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块3：技能发布与展示 | 校园技能平台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #e53e3e;
+            --info: #4299e1;
+            --light: #f7fafc;
+            --dark: #2d3748;
+        }
+
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .module-header {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .module-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .module-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            border: 1px solid #eaeaea;
+        }
+
+        .module-card h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4f8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-card h2::before {
+            content: "📚";
+            font-size: 1.8rem;
+        }
+
+        .filter-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #cbd5e0;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .btn-filter {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-clear {
+            padding: 10px 20px;
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: #cbd5e0;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .skill-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: #cbd5e0;
+        }
+
+        .skill-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .skill-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-title::before {
+            content: "✨";
+        }
+
+        .skill-category {
+            background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+            color: #065f46;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .skill-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-price {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #c05621;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .skill-price::before {
+            content: "¥";
+        }
+
+        .skill-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .skill-rating::before {
+            content: "⭐";
+        }
+
+        .skill-description {
+            color: #4a5568;
+            margin: 12px 0;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .skill-provider {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .skill-provider::before {
+            content: "👤";
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .skill-tag {
+            background: #edf2f7;
+            color: #4a5568;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .skill-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-skill {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-contact {
+            background: linear-gradient(135deg, var(--success) 0%, #38a169 100%);
+            color: white;
+        }
+
+        .btn-contact:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-details {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-details:hover {
+            background: #cbd5e0;
+        }
+
+        .skill-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-busy {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .publish-section {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid #bee3f8;
+        }
+
+        .publish-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: #2c5282;
+        }
+
+        .publish-header::before {
+            content: "📝";
+            font-size: 1.8rem;
+        }
+
+        .publish-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            grid-column: span 2;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn-publish {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-publish:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-reset {
+            padding: 12px 30px;
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: #cbd5e0;
+        }
+
+        .no-skills {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .no-skills-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .no-skills-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .no-skills-text {
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .back-home {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 14px 45px;
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.15rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 85, 104, 0.45);
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+
+        .back-home::before {
+            content: "←";
+        }
+
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 18px 28px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 500;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            animation: slideIn 0.4s forwards, fadeOut 0.5s 3s forwards;
+        }
+
+        @keyframes slideIn {
+            to { transform: translateX(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100px); }
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success) 0%, #2f855a 100%);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger) 0%, #c53030 100%);
+        }
+
+        @media (max-width: 768px) {
+            .publish-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                grid-column: span 1;
+            }
+
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-actions {
+                justify-content: center;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skill-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .module-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="module-container">
+        <div class="module-header">
+            <h1>📚 技能发布与展示系统</h1>
+            <p>结构化技能发布 · 智能分类展示 · 多媒体上传 · 搜索过滤功能</p>
+        </div>
+
+        <div class="publish-section">
+            <div class="publish-header">
+                <h2>发布新技能</h2>
+            </div>
+            <form class="publish-form" id="skillForm">
+                <div class="form-group">
+                    <label for="skillTitle">技能标题 *</label>
+                    <input type="text" id="skillTitle" placeholder="例如：英语四六级辅导" required>
+                </div>
+                <div class="form-group">
+                    <label for="skillCategory">技能分类 *</label>
+                    <select id="skillCategory" required>
+                        <option value="">请选择分类</option>
+                        <option value="学业辅导">学业辅导</option>
+                        <option value="生活服务">生活服务</option>
+                        <option value="技术服务">技术服务</option>
+                        <option value="技能服务">技能服务</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="skillPrice">服务价格 *</label>
+                    <input type="number" id="skillPrice" placeholder="请输入价格" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="skillUnit">计价单位 *</label>
+                    <select id="skillUnit" required>
+                        <option value="小时">小时</option>
+                        <option value="次">次</option>
+                        <option value="单">单</option>
+                        <option value="件">件</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="skillDescription">技能描述 *</label>
+                    <textarea id="skillDescription" placeholder="详细描述您的技能服务内容、服务流程、经验等..." required></textarea>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="skillTags">技能标签</label>
+                    <input type="text" id="skillTags" placeholder="输入标签，用逗号分隔（例如：英语,四六级,辅导）">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-publish">
+                        <span>🚀</span> 发布技能
+                    </button>
+                    <button type="button" class="btn-reset" onclick="resetForm()">
+                        <span>🔄</span> 重置表单
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="module-card">
+            <h2>技能展示与搜索</h2>
+
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="filterCategory">分类筛选</label>
+                        <select id="filterCategory">
+                            <option value="">全部分类</option>
+                            <option value="学业辅导">学业辅导</option>
+                            <option value="生活服务">生活服务</option>
+                            <option value="技术服务">技术服务</option>
+                            <option value="技能服务">技能服务</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filterStatus">状态筛选</label>
+                        <select id="filterStatus">
+                            <option value="">全部状态</option>
+                            <option value="available">可提供服务</option>
+                            <option value="busy">服务中</option>
+                            <option value="offline">离线</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="searchKeyword">关键词搜索</label>
+                        <input type="text" id="searchKeyword" placeholder="搜索技能标题或描述">
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn-filter" onclick="applyFilters()">
+                            <span>🔍</span> 搜索
+                        </button>
+                        <button class="btn-clear" onclick="clearFilters()">
+                            <span>🗑️</span> 清空
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="skillsContainer">
+                <div class="no-skills">
+                    <div class="no-skills-icon">🔍</div>
+                    <div class="no-skills-title">暂无技能数据</div>
+                    <p class="no-skills-text">正在加载技能数据，请稍候...</p>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-home">返回主菜单</a>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let allSkills = [];
+        let filteredSkills = [];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', initSkillsModule);
+
+        function initSkillsModule() {
+            loadSkills();
+            setupFormValidation();
+        }
+
+        // 加载技能数据
+        function loadSkills() {
+            allSkills = getMockData('skills');
+            filteredSkills = [...allSkills];
+            renderSkills();
+        }
+
+        // 渲染技能列表
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+
+            if (filteredSkills.length === 0) {
+                container.innerHTML = `
+                    <div class="no-skills">
+                        <div class="no-skills-icon">🔍</div>
+                        <div class="no-skills-title">未找到匹配的技能</div>
+                        <p class="no-skills-text">尝试调整搜索条件或发布新技能</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const skillsHTML = `
+                <div class="skills-grid">
+                    ${filteredSkills.map(skill => `
+                        <div class="skill-card">
+                            <div class="skill-status status-${skill.status}">${getStatusText(skill.status)}</div>
+                            <div class="skill-header">
+                                <div>
+                                    <div class="skill-title">${skill.title}</div>
+                                    <div class="skill-category">${skill.category}</div>
+                                </div>
+                            </div>
+                            <div class="skill-meta">
+                                <div class="skill-price">${skill.price}</div>
+                                <div class="skill-rating">${skill.rating} (${skill.reviewCount})</div>
+                            </div>
+                            <div class="skill-description">${skill.description}</div>
+                            <div class="skill-provider">${skill.provider}</div>
+                            <div class="skill-tags">
+                                ${skill.tags.map(tag => `<span class="skill-tag">${tag}</span>`).join('')}
+                            </div>
+                            <div class="skill-actions">
+                                <button class="btn-skill btn-contact" onclick="contactProvider('${skill.id}')">
+                                    <span>💬</span> 联系TA
+                                </button>
+                                <button class="btn-skill btn-details" onclick="viewSkillDetails('${skill.id}')">
+                                    <span>📋</span> 详情
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.innerHTML = skillsHTML;
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'available': '可服务',
+                'busy': '服务中',
+                'offline': '离线'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 应用筛选
+        function applyFilters() {
+            const category = document.getElementById('filterCategory').value;
+            const status = document.getElementById('filterStatus').value;
+            const keyword = document.getElementById('searchKeyword').value.toLowerCase();
+
+            filteredSkills = allSkills.filter(skill => {
+                if (category && skill.category !== category) return false;
+                if (status && skill.status !== status) return false;
+                if (keyword && !skill.title.toLowerCase().includes(keyword) &&
+                    !skill.description.toLowerCase().includes(keyword)) return false;
+                return true;
+            });
+
+            renderSkills();
+        }
+
+        // 清空筛选
+        function clearFilters() {
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('searchKeyword').value = '';
+            filteredSkills = [...allSkills];
+            renderSkills();
+        }
+
+        // 表单验证
+        function setupFormValidation() {
+            const form = document.getElementById('skillForm');
+            form.addEventListener('submit', handleSkillSubmit);
+        }
+
+        // 处理技能发布
+        function handleSkillSubmit(e) {
+            e.preventDefault();
+
+            const formData = {
+                id: Date.now().toString(),
+                title: document.getElementById('skillTitle').value.trim(),
+                category: document.getElementById('skillCategory').value,
+                price: parseFloat(document.getElementById('skillPrice').value),
+                unit: document.getElementById('skillUnit').value,
+                description: document.getElementById('skillDescription').value.trim(),
+                tags: document.getElementById('skillTags').value.split(',').map(tag => tag.trim()).filter(tag => tag),
+                provider: '当前用户', // 实际应用中从登录状态获取
+                providerId: 'current_user',
+                location: { lat: 36.6680, lng: 117.1200 }, // 默认位置
+                status: 'available',
+                rating: 0,
+                reviewCount: 0,
+                images: ['📚'],
+                createTime: new Date().toISOString(),
+                updateTime: new Date().toISOString()
+            };
+
+            // 保存到模拟数据
+            allSkills.unshift(formData);
+            updateMockData('skills', allSkills);
+            filteredSkills = [...allSkills];
+
+            // 重新渲染
+            renderSkills();
+            resetForm();
+
+            // 显示成功通知
+            showNotification('技能发布成功！', 'success');
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('skillForm').reset();
+        }
+
+        // 联系服务提供者
+        function contactProvider(skillId) {
+            const skill = allSkills.find(s => s.id === skillId);
+            if (skill) {
+                alert(`正在联系 ${skill.provider}...\n技能：${skill.title}\n价格：¥${skill.price}/${skill.unit}`);
+                // 实际应用中跳转到聊天页面
+            }
+        }
+
+        // 查看技能详情
+        function viewSkillDetails(skillId) {
+            const skill = allSkills.find(s => s.id === skillId);
+            if (skill) {
+                const details = `
+技能详情：
+标题：${skill.title}
+分类：${skill.category}
+价格：¥${skill.price}/${skill.unit}
+描述：${skill.description}
+提供者：${skill.provider}
+状态：${getStatusText(skill.status)}
+评分：${skill.rating} (${skill.reviewCount}条评价)
+标签：${skill.tags.join(', ')}
+                `;
+                alert(details);
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <span>${type === 'success' ? '✅' : '❌'}</span>
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

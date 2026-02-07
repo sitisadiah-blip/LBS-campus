@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园LBS技能服务平台 - 主导航</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="main-header">
+            <h1>🎓 校园LBS技能服务平台</h1>
+            <p> 六大模块独立运行 </p>
+        </header>
+        
+        <div class="module-grid">
+            <a href="modules/01-auth.html" class="module-card">
+                <div class="module-icon">🔐</div>
+                <h3>1. 用户认证与权限管理</h3>
+                <p>学号实名认证 · 双角色权限 · JWT模拟 · 安全机制</p>
+                <span class="tag">核心基础</span>
+            </a>
+            
+            <a href="modules/02-lbs.html" class="module-card active">
+                <div class="module-icon">📍</div>
+                <h3>2. LBS位置服务与地理围栏</h3>
+                <p>校园电子围栏 · 附近技能检索 · 距离计算 · 地图可视化</p>
+                <span class="tag highlight">核心创新</span>
+            </a>
+            
+            <a href="modules/03-skills.html" class="module-card">
+                <div class="module-icon">📚</div>
+                <h3>3. 技能发布与展示</h3>
+                <p>结构化发布 · 智能分类 · 多媒体上传 · 搜索过滤</p>
+                <span class="tag">商品中心</span>
+            </a>
+            
+            <a href="modules/04-orders.html" class="module-card">
+                <div class="module-icon">💰</div>
+                <h3>4. 订单交易与资金托管</h3>
+                <p>状态机设计 · 资金冻结 · 超时机制 · 防刷策略</p>
+                <span class="tag">交易闭环</span>
+            </a>
+            
+            <a href="modules/05-chat.html" class="module-card">
+                <div class="module-icon">💬</div>
+                <h3>5. 即时通讯与信用评价</h3>
+                <p>WebSocket模拟 · 敏感词过滤 · 双向评价 · 信用分算法</p>
+                <span class="tag">信任体系</span>
+            </a>
+            
+            <a href="modules/06-admin.html" class="module-card">
+                <div class="module-icon">📊</div>
+                <h3>6. 后台管理与数据分析</h3>
+                <p>内容审核 · 数据看板 · 用户画像 · 系统配置</p>
+                <span class="tag">运营中枢</span>
+            </a>
+        </div>
+        
+        <div class="info-panel">
+            <h3> 使用说明</h3>
+            <ul>
+                <li>✅ 所有模块独立运行，点击卡片直接进入</li>
+                <li>✅ LBS模块含校园围栏算法演示（核心创新点）</li>
+                <li>✅ 模拟真实校园场景：山东财经大学东方学院坐标</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>毕业设计 · 校园LBS技能服务平台 · 基于开题报告技术架构实现</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 初始化本地存储（首次访问创建模拟数据）
+        if (!localStorage.getItem('campusLBS_init')) {
+            localStorage.setItem('campusLBS_users', JSON.stringify([
+                {id:'2023001', name:'张小明', role:'both', credit:85, location:{lat:36.6683, lng:117.1201}, skills:[]},
+                {id:'2023002', name:'李同学', role:'provider', credit:92, location:{lat:36.6680, lng:117.1205}, skills:[1]}
+            ]));
+            localStorage.setItem('campusLBS_skills', JSON.stringify([
+                {id:1, title:'代取快递', category:'生活服务', price:15, provider:'李同学', distance:'300m', status:'available'},
+                {id:2, title:'英语四六级辅导', category:'学业辅导', price:25, provider:'王老师', distance:'500m', status:'available'}
+            ]));
+            localStorage.setItem('campusLBS_init', 'true');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模块5：即时通讯与信用评价 | 校园技能平台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #e53e3e;
+            --info: #4299e1;
+            --light: #f7fafc;
+            --dark: #2d3748;
+            --chat-bg: #f8fafc;
+            --message-bg: #ffffff;
+            --own-message: #667eea;
+            --other-message: #e2e8f0;
+        }
+
+        .module-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .module-header {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .module-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .module-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            border: 1px solid #eaeaea;
+        }
+
+        .module-card h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4f8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-card h2::before {
+            content: "💬";
+            font-size: 1.8rem;
+        }
+
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: 600px;
+        }
+
+        .chat-sidebar {
+            background: var(--chat-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            overflow-y: auto;
+        }
+
+        .chat-list-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .chat-list-header::before {
+            content: "📋";
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: white;
+            border-color: #cbd5e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-item.active {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-last-message {
+            color: #718096;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            color: #a0aec0;
+            font-size: 0.8rem;
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-bottom: 1px solid #cbd5e0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-partner-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .chat-partner-info {
+            flex: 1;
+        }
+
+        .chat-partner-name {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .chat-partner-status {
+            color: #48bb78;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-partner-status::before {
+            content: "●";
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--chat-bg);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .message.own {
+            flex-direction: row-reverse;
+        }
+
+        .message.own .message-content {
+            background: var(--own-message);
+            color: white;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .message.own .message-avatar {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        }
+
+        .message-content {
+            max-width: 60%;
+            background: var(--message-bg);
+            padding: 12px 16px;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .message.own .message-content {
+            border-bottom-right-radius: 4px;
+        }
+
+        .message:not(.own) .message-content {
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-text {
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .message.own .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 44px;
+            max-height: 120px;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 22px;
+            resize: none;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-send {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .btn-send:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .rating-section {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid #bee3f8;
+        }
+
+        .rating-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: #2c5282;
+        }
+
+        .rating-header::before {
+            content: "⭐";
+            font-size: 1.8rem;
+        }
+
+        .rating-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .star {
+            font-size: 2rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            grid-column: span 2;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .btn-submit-rating {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit-rating:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .no-chat {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .no-chat-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .no-chat-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .no-chat-text {
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .back-home {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 14px 45px;
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.15rem;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 20px rgba(74, 85, 104, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-home:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 85, 104, 0.45);
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+
+        .back-home::before {
+            content: "←";
+        }
+
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 18px 28px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 500;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            animation: slideIn 0.4s forwards, fadeOut 0.5s 3s forwards;
+        }
+
+        @keyframes slideIn {
+            to { transform: translateX(0); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100px); }
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success) 0%, #2f855a 100%);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger) 0%, #c53030 100%);
+        }
+
+        .sensitive-word {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .chat-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .chat-sidebar {
+                height: 300px;
+            }
+
+            .chat-main {
+                height: 500px;
+            }
+
+            .rating-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                grid-column: span 1;
+            }
+
+            .module-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="module-container">
+        <div class="module-header">
+            <h1>💬 即时通讯与信用评价系统</h1>
+            <p>WebSocket模拟 · 敏感词过滤 · 双向评价 · 信用分算法</p>
+        </div>
+
+        <div class="rating-section">
+            <div class="rating-header">
+                <h2>提交评价</h2>
+            </div>
+            <form class="rating-form" id="ratingForm">
+                <div class="form-group">
+                    <label>选择订单 *</label>
+                    <select id="ratingOrder" required>
+                        <option value="">请选择已完成的订单</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>服务评分 *</label>
+                    <div class="rating-stars" id="ratingStars">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star" data-rating="5">★</span>
+                    </div>
+                    <input type="hidden" id="ratingValue" required>
+                </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="ratingComment">评价内容 *</label>
+                    <textarea id="ratingComment" placeholder="请分享您的服务体验..." required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit-rating">
+                        <span>⭐</span> 提交评价
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="module-card">
+            <h2>即时通讯</h2>
+
+            <div class="chat-layout">
+                <div class="chat-sidebar">
+                    <div class="chat-list-header">最近对话</div>
+                    <div id="chatList">
+                        <!-- 聊天列表将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <div class="chat-main">
+                    <div id="chatArea">
+                        <div class="no-chat">
+                            <div class="no-chat-icon">💬</div>
+                            <div class="no-chat-title">选择一个对话开始聊天</div>
+                            <p class="no-chat-text">从左侧列表中选择一个联系人开始对话</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a href="../index.html" class="back-home">返回主菜单</a>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script>
+        let currentChatOrderId = null;
+        let currentRating = 0;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', initChatModule);
+
+        function initChatModule() {
+            loadChatList();
+            loadCompletedOrders();
+            setupRatingForm();
+            setupChatInput();
+        }
+
+        // 加载聊天列表
+        function loadChatList() {
+            const messages = getMockData('messages');
+            const orders = getMockData('orders');
+
+            // 按订单分组消息
+            const chatGroups = {};
+            messages.forEach(message => {
+                if (!chatGroups[message.orderId]) {
+                    chatGroups[message.orderId] = {
+                        orderId: message.orderId,
+                        lastMessage: message,
+                        unreadCount: 0
+                    };
+                }
+                if (message.timestamp > chatGroups[message.orderId].lastMessage.timestamp) {
+                    chatGroups[message.orderId].lastMessage = message;
+                }
+            });
+
+            const chatList = document.getElementById('chatList');
+            const chatItems = Object.values(chatGroups).map(group => {
+                const order = orders.find(o => o.id === group.orderId);
+                if (!order) return '';
+
+                const isCurrentUserSender = group.lastMessage.senderId === '2023001';
+                const partnerName = isCurrentUserSender ? group.lastMessage.receiverName : group.lastMessage.senderName;
+                const partnerInitial = partnerName.charAt(0);
+
+                return `
+                    <div class="chat-item" onclick="openChat('${group.orderId}')">
+                        <div class="chat-avatar">${partnerInitial}</div>
+                        <div class="chat-info">
+                            <div class="chat-name">${partnerName}</div>
+                            <div class="chat-last-message">${filterSensitiveWords(group.lastMessage.content)}</div>
+                        </div>
+                        <div class="chat-time">${formatChatTime(group.lastMessage.timestamp)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            chatList.innerHTML = chatItems || `
+                <div class="no-chat" style="padding: 40px 20px; text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                    <div style="color: #4a5568; font-size: 1.1rem;">暂无对话记录</div>
+                </div>
+            `;
+        }
+
+        // 加载已完成订单（用于评价）
+        function loadCompletedOrders() {
+            const orders = getMockData('orders');
+            const completedOrders = orders.filter(order => order.status === 'completed');
+
+            const select = document.getElementById('ratingOrder');
+            completedOrders.forEach(order => {
+                const option = document.createElement('option');
+                option.value = order.id;
+                option.textContent = `${order.skillTitle} - ¥${order.price} (${order.sellerName})`;
+                select.appendChild(option);
+            });
+        }
+
+        // 设置评价表单
+        function setupRatingForm() {
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    setRating(rating);
+                });
+            });
+
+            document.getElementById('ratingForm').addEventListener('submit', handleRatingSubmit);
+        }
+
+        // 设置评分
+        function setRating(rating) {
+            currentRating = rating;
+            document.getElementById('ratingValue').value = rating;
+
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // 处理评价提交
+        function handleRatingSubmit(e) {
+            e.preventDefault();
+
+            const orderId = document.getElementById('ratingOrder').value;
+            const rating = parseInt(document.getElementById('ratingValue').value);
+            const comment = document.getElementById('ratingComment').value.trim();
+
+            if (!orderId || !rating || !comment) {
+                showNotification('请填写完整的评价信息', 'error');
+                return;
+            }
+
+            // 模拟保存评价
+            const orders = getMockData('orders');
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].rating = rating;
+                orders[orderIndex].review = comment;
+                updateMockData('orders', orders);
+            }
+
+            // 重置表单
+            document.getElementById('ratingForm').reset();
+            setRating(0);
+
+            showNotification('评价提交成功！感谢您的反馈', 'success');
+        }
+
+        // 打开聊天
+        function openChat(orderId) {
+            currentChatOrderId = orderId;
+            const orders = getMockData('orders');
+            const order = orders.find(o => o.id === orderId);
+
+            if (!order) return;
+
+            // 更新聊天列表选中状态
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // 渲染聊天界面
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML = `
+                <div class="chat-header">
+                    <div class="chat-partner-avatar">${order.sellerName.charAt(0)}</div>
+                    <div class="chat-partner-info">
+                        <div class="chat-partner-name">${order.sellerName}</div>
+                        <div class="chat-partner-status">在线</div>
+                    </div>
+                </div>
+                <div class="chat-messages" id="messagesContainer">
+                    <!-- 消息将通过JS动态加载 -->
+                </div>
+                <div class="chat-input-area">
+                    <textarea class="chat-input" id="messageInput" placeholder="输入消息内容..." rows="1"></textarea>
+                    <button class="btn-send" onclick="sendMessage()">📤</button>
+                </div>
+            `;
+
+            loadMessages(orderId);
+            setupChatInput();
+        }
+
+        // 加载消息
+        function loadMessages(orderId) {
+            const messages = getMockData('messages').filter(msg => msg.orderId === orderId);
+            const container = document.getElementById('messagesContainer');
+
+            const messagesHTML = messages.map(message => {
+                const isOwn = message.senderId === '2023001';
+                const filteredContent = filterSensitiveWords(message.content);
+
+                return `
+                    <div class="message ${isOwn ? 'own' : ''}">
+                        <div class="message-avatar">${message.senderName.charAt(0)}</div>
+                        <div class="message-content">
+                            <div class="message-text">${filteredContent}</div>
+                            <div class="message-time">${formatMessageTime(message.timestamp)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = messagesHTML;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 设置聊天输入
+        function setupChatInput() {
+            const input = document.getElementById('messageInput');
+            if (!input) return;
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            input.addEventListener('input', () => {
+                input.style.height = 'auto';
+                input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+            });
+        }
+
+        // 发送消息
+        function sendMessage() {
+            if (!currentChatOrderId) return;
+
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+
+            if (!content) return;
+
+            const orders = getMockData('orders');
+            const order = orders.find(o => o.id === currentChatOrderId);
+            if (!order) return;
+
+            const message = {
+                id: 'MSG' + Date.now(),
+                orderId: currentChatOrderId,
+                senderId: '2023001',
+                senderName: '当前用户',
+                receiverId: order.sellerId,
+                receiverName: order.sellerName,
+                content: content,
+                type: 'text',
+                timestamp: new Date().toISOString(),
+                isRead: false
+            };
+
+            // 保存消息
+            const messages = getMockData('messages');
+            messages.push(message);
+            updateMockData('messages', messages);
+
+            // 重新加载消息
+            loadMessages(currentChatOrderId);
+            loadChatList();
+
+            // 清空输入
+            input.value = '';
+            input.style.height = 'auto';
+
+            // 模拟自动回复
+            setTimeout(() => {
+                const replyMessage = {
+                    id: 'MSG' + (Date.now() + 1),
+                    orderId: currentChatOrderId,
+                    senderId: order.sellerId,
+                    senderName: order.sellerName,
+                    receiverId: '2023001',
+                    receiverName: '当前用户',
+                    content: '好的，我已经收到您的消息。' + (Math.random() > 0.5 ? '我会尽快处理！' : '请稍等一下。'),
+                    type: 'text',
+                    timestamp: new Date().toISOString(),
+                    isRead: false
+                };
+
+                messages.push(replyMessage);
+                updateMockData('messages', messages);
+                loadMessages(currentChatOrderId);
+                loadChatList();
+            }, 1000 + Math.random() * 2000);
+        }
+
+        // 格式化聊天时间
+        function formatChatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`;
+            return date.toLocaleDateString();
+        }
+
+        // 格式化消息时间
+        function formatMessageTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <span>${type === 'success' ? '✅' : '❌'}</span>
+                ${message}
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
